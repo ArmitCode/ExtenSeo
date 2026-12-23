@@ -1,10 +1,9 @@
 // lib/db/client.ts
-// Single Drizzle client for the whole app, using Neon's serverless driver
-// (works over fetch/WebSocket, which is what Vercel's edge/serverless
-// functions need — no long-lived TCP pool to manage).
+// Single Drizzle client for the whole app, using the standard `postgres` driver
+// (works over TCP, compatible with Prisma Postgres / any PostgreSQL provider).
 
-import { neon } from "@neondatabase/serverless";
-import { drizzle } from "drizzle-orm/neon-http";
+import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
 import * as schema from "./schema";
 
 function getDatabaseUrl(): string {
@@ -15,7 +14,10 @@ function getDatabaseUrl(): string {
   return url;
 }
 
-const sql = neon(getDatabaseUrl());
+const queryClient = postgres(getDatabaseUrl(), {
+  max: 1,
+  prepare: false,
+});
 
-export const db = drizzle(sql, { schema });
+export const db = drizzle(queryClient, { schema });
 export type Database = typeof db;
