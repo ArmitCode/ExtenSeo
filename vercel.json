@@ -1,0 +1,6 @@
+{
+  "crons": [
+    { "path": "/api/cron/gsc-sync", "schedule": "0 6 * * *" },
+    { "path": "/api/cron/seranking-sync", "schedule": "30 6 * * *" }
+  ]
+}
